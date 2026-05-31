@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Should I Stay? — Relationship Decision Matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --stay: #1D9E75;
+    --stay-light: #E1F5EE;
+    --stay-dark: #085041;
+    --leave: #D85A30;
+    --leave-light: #FAECE7;
+    --leave-dark: #712B13;
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.15);
+    --text: #1C1C1A;
+    --text-muted: #6B6B67;
+    --text-faint: #9B9B96;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+
+  .logo {
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .logo span { color: var(--stay); font-style: italic; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: #F0EFEC;
+    border-radius: 24px;
+    padding: 4px;
+  }
+
+  .nav-tab {
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+
+  .nav-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .score-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .pill {
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .pill.stay { background: var(--stay-light); color: var(--stay-dark); }
+  .pill.leave { background: var(--leave-light); color: var(--leave-dark); }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  /* INTRO */
+  .intro {
+    text-align: center;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .intro h1 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+
+  .intro h1 em {
+    font-style: italic;
+    color: var(--stay);
+  }
+
+  .intro p {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* CATEGORY */
+  .category {
+    margin-bottom: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .cat-header:hover { background: #FAFAF8; }
+
+  .cat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .cat-icon.stay { background: var(--stay-light); }
+  .cat-icon.leave { background: var(--leave-light); }
+
+  .cat-title {
+    flex: 1;
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .cat-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cat-pct {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 16px;
+  }
+
+  .cat-pct.stay { background: var(--stay-light); color: var(--stay-dark); }
+  .cat-pct.leave { background: var(--leave-light); color: var(--leave-dark); }
+
+  .cat-chevron {
+    width: 20px;
+    height: 20px;
+    color: var(--text-faint);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+
+  .cat-chevron.open { transform: rotate(180deg); }
+
+  .cat-body {
+    border-top: 1px solid var(--border);
+    padding: 0 20px 16px;
+    display: none;
+  }
+
+  .cat-body.open { display: block; }
+
+  /* FACTOR */
+  .factor {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .factor:last-child { border-bottom: none; }
+
+  .factor-name {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .factor-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    line-height: 1.55;
+  }
+
+  .sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .sl-group label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .sl-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: #E8E6E0;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .side-stay input[type=range]::-webkit-slider-thumb,
+  input[type=range].stay-thumb::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--stay);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.15);
+    cursor: pointer;
+  }
+
+  .side-leave input[type=range]::-webkit-slider-thumb,
+  input[type=range].leave-thumb::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--leave);
+    box-shadow: 0 0 0 3px rgba(216,90,48,0.15);
+    cursor: pointer;
+  }
+
+  input[type=range]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+  }
+
+  .sl-val {
+    font-size: 13px;
+    font-weight: 500;
+    min-width: 30px;
+    text-align: right;
+    color: var(--text);
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 2.5rem 0 1rem;
+  }
+
+  .section-header h2 {
+    font-family: var(--serif);
+    font-size: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  .section-header h2.stay-head { color: var(--stay-dark); }
+  .section-header h2.leave-head { color: var(--leave-dark); }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+  }
+
+  /* PANEL */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* RESULTS */
+  .result-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .result-hero h2 {
+    font-family: var(--serif);
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-hero p {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 440px;
+    margin: 0 auto 1.5rem;
+  }
+
+  .scores-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .score-card {
+    padding: 1.25rem;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    transition: border 0.3s;
+  }
+
+  .score-card.stay-card { background: var(--stay-light); }
+  .score-card.leave-card { background: var(--leave-light); }
+  .score-card.winner { box-shadow: 0 0 0 2px currentColor; }
+  .score-card.stay-card.winner { box-shadow: 0 0 0 2px var(--stay); }
+  .score-card.leave-card.winner { box-shadow: 0 0 0 2px var(--leave); }
+
+  .sc-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+  }
+
+  .score-card.stay-card .sc-label { color: var(--stay); }
+  .score-card.leave-card .sc-label { color: var(--leave); }
+
+  .sc-num {
+    font-family: var(--serif);
+    font-size: 48px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .score-card.stay-card .sc-num { color: var(--stay-dark); }
+  .score-card.leave-card .sc-num { color: var(--leave-dark); }
+
+  .sc-pct {
+    font-size: 12px;
+  }
+
+  .score-card.stay-card .sc-pct { color: var(--stay); }
+  .score-card.leave-card .sc-pct { color: var(--leave); }
+
+  .vs-badge {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-style: italic;
+    color: var(--text-faint);
+  }
+
+  .verdict-bar-wrap {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--leave-light);
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .verdict-bar {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--stay);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .verdict-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-bottom: 1rem;
+  }
+
+  .verdict-sentence {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    font-style: italic;
+  }
+
+  /* BREAKDOWN */
+  .breakdown-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .bk-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .bk-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .bk-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .bk-score {
+    font-family: var(--serif);
+    font-size: 22px;
+  }
+
+  .bk-score.stay-score { color: var(--stay-dark); }
+  .bk-score.leave-score { color: var(--leave-dark); }
+
+  .bk-bar-wrap {
+    height: 4px;
+    border-radius: 2px;
+    background: #E8E6E0;
+    overflow: hidden;
+  }
+
+  .bk-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .bk-bar.stay-bar { background: var(--stay); }
+  .bk-bar.leave-bar { background: var(--leave); }
+
+  .bk-pct {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: 5px;
+  }
+
+  /* FOOTER */
+  .result-footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 13px;
+    color: var(--text-faint);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  .result-footer a {
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: #FFFBF0;
+    border: 1px solid #F0D080;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #7A6030;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .category:nth-child(1) { animation-delay: 0.05s; }
+  .category:nth-child(2) { animation-delay: 0.10s; }
+  .category:nth-child(3) { animation-delay: 0.15s; }
+  .category:nth-child(4) { animation-delay: 0.20s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 560px) {
+    header { padding: 0 1rem; }
+    .score-pill { display: none; }
+    main { padding: 1.5rem 1rem 3rem; }
+    .sliders { grid-template-columns: 1fr; }
+    .scores-row { grid-template-columns: 1fr 1fr; }
+    .vs-badge { display: none; }
+    .breakdown-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">stay<span>?</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('stay')">Stay factors</button>
+    <button class="nav-tab" onclick="switchTab('leave')">Leave factors</button>
+    <button class="nav-tab" onclick="switchTab('results')">Results</button>
+  </div>
+  <div class="score-pill">
+    <span class="pill stay" id="header-stay">Stay: –</span>
+    <span class="pill leave" id="header-leave">Leave: –</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- STAY PANEL -->
+  <div class="panel active side-stay" id="panel-stay">
+    <div class="intro">
+      <h1>Should I <em>stay</em><br>or should I go?</h1>
+      <p>A weighted decision matrix for one of life's most difficult questions. Rate each factor honestly — the numbers will follow.</p>
+    </div>
+
+    <div class="section-header">
+      <h2 class="stay-head">Reasons to stay</h2>
+      <div class="section-line"></div>
+    </div>
+    <p class="section-desc">For each factor, set how important it is to you generally, and how strongly it currently exists in your relationship.</p>
+
+    <div id="stay-categories"></div>
+  </div>
+
+  <!-- LEAVE PANEL -->
+  <div class="panel side-leave" id="panel-leave">
+    <div class="section-header">
+      <h2 class="leave-head">Reasons to leave</h2>
+      <div class="section-line"></div>
+    </div>
+    <p class="section-desc">For each concern, set how serious this type of issue is to you, and how severely it currently applies to your relationship.</p>
+
+    <div id="leave-categories"></div>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div class="panel" id="panel-results">
+
+    <div class="disclaimer">
+      ⚠️ This tool is a structured thinking aid, not a prescription. Numbers can clarify — but your gut, your safety, and your values hold the final answer.
+    </div>
+
+    <div class="result-hero">
+      <h2 id="verdict-headline">Your results</h2>
+      <p id="verdict-sentence" class="verdict-sentence">Rate factors on both sides to see your result.</p>
+
+      <div class="scores-row">
+        <div class="score-card stay-card" id="card-stay">
+          <div class="sc-label">Stay score</div>
+          <div class="sc-num" id="score-stay">–</div>
+          <div class="sc-pct" id="pct-stay">–</div>
+        </div>
+        <div class="vs-badge">vs</div>
+        <div class="score-card leave-card" id="card-leave">
+          <div class="sc-label">Leave score</div>
+          <div class="sc-num" id="score-leave">–</div>
+          <div class="sc-pct" id="pct-leave">–</div>
+        </div>
+      </div>
+
+      <div class="verdict-bar-labels">
+        <span>← Leave</span>
+        <span>Stay →</span>
+      </div>
+      <div class="verdict-bar-wrap">
+        <div class="verdict-bar" id="verdict-bar" style="width: 50%"></div>
+      </div>
+    </div>
+
+    <h3 style="font-family: var(--serif); font-size: 20px; margin-bottom: 1rem; color: var(--text);">Score by category</h3>
+    <div class="breakdown-grid" id="breakdown-grid"></div>
+
+    <div class="result-footer">
+      Built for honest self-reflection. No data is stored or shared.
+    </div>
+  </div>
+
+</main>
+
+<script>
+const CATS = [
+  {
+    id: 'emotional', label: 'Emotional connection', icon: '💛', side: 'stay',
+    factors: [
+      { id: 'ec1', name: 'Love & genuine affection', desc: 'Do you still feel a deep, real love for this person — not just habit or comfort?', w: 9, s: 7 },
+      { id: 'ec2', name: 'Emotional intimacy', desc: 'Can you be truly vulnerable? Does your partner hold that space safely?', w: 8, s: 6 },
+      { id: 'ec3', name: 'Feeling seen & understood', desc: 'Does your partner genuinely understand who you are at your core?', w: 8, s: 6 },
+      { id: 'ec4', name: 'Joy & laughter together', desc: 'Do you still enjoy each other\'s company and share genuine fun?', w: 6, s: 6 },
+    ]
+  },
+  {
+    id: 'trust', label: 'Trust & safety', icon: '🛡️', side: 'stay',
+    factors: [
+      { id: 'tr1', name: 'Emotional safety', desc: 'Can you express feelings, fears, and needs without fear of ridicule or punishment?', w: 9, s: 7 },
+      { id: 'tr2', name: 'Honesty & integrity', desc: 'Is your partner consistently truthful? Do their actions match their words?', w: 9, s: 6 },
+      { id: 'tr3', name: 'Past betrayal recovery', desc: 'Have previous trust breaches been truly healed, or are they still open wounds?', w: 7, s: 5 },
+      { id: 'tr4', name: 'Reliability & follow-through', desc: 'Can you count on your partner to show up when it matters?', w: 7, s: 6 },
+    ]
+  },
+  {
+    id: 'growth', label: 'Growth & compatibility', icon: '🌱', side: 'stay',
+    factors: [
+      { id: 'gr1', name: 'Shared values & life vision', desc: 'Do you want the same fundamental things from life — family, lifestyle, purpose?', w: 9, s: 6 },
+      { id: 'gr2', name: 'Mutual support for growth', desc: 'Does your partner encourage your goals, ambitions, and self-development?', w: 8, s: 6 },
+      { id: 'gr3', name: 'Intellectual & personal compatibility', desc: 'Do you challenge and stimulate each other in meaningful ways?', w: 6, s: 6 },
+      { id: 'gr4', name: 'Aligned future plans', desc: 'Are you heading in compatible directions — career, location, family?', w: 8, s: 5 },
+    ]
+  },
+  {
+    id: 'practical', label: 'Practical foundation', icon: '🏠', side: 'stay',
+    factors: [
+      { id: 'pr1', name: 'Financial compatibility', desc: 'Are your money habits and financial goals reasonably aligned?', w: 6, s: 5 },
+      { id: 'pr2', name: 'Shared responsibilities', desc: 'Is effort and labor fairly distributed in your shared life?', w: 6, s: 5 },
+      { id: 'pr3', name: 'Family & social ties', desc: 'Children, shared home, or deeply intertwined social lives add weight to staying.', w: 5, s: 5 },
+      { id: 'pr4', name: 'History & investment', desc: 'Years of shared experience, memory, and effort built together.', w: 4, s: 6 },
+    ]
+  },
+  {
+    id: 'conflict', label: 'Conflict & communication', icon: '💬', side: 'leave',
+    factors: [
+      { id: 'co1', name: 'Recurring unresolved conflict', desc: 'Do the same fights keep cycling with no real resolution or growth?', w: 8, s: 6 },
+      { id: 'co2', name: 'Contempt or criticism patterns', desc: 'Is there consistent contempt, stonewalling, or harsh criticism?', w: 9, s: 5 },
+      { id: 'co3', name: 'Inability to communicate needs', desc: 'Do conversations about problems consistently go nowhere or escalate?', w: 8, s: 5 },
+      { id: 'co4', name: 'Feeling unheard or dismissed', desc: 'Does your partner regularly minimize your feelings or experiences?', w: 7, s: 6 },
+    ]
+  },
+  {
+    id: 'harm', label: 'Harm & red flags', icon: '🚩', side: 'leave',
+    factors: [
+      { id: 'ha1', name: 'Any form of abuse', desc: 'Emotional, verbal, physical, or financial abuse — a non-negotiable factor.', w: 10, s: 1 },
+      { id: 'ha2', name: 'Manipulation or control', desc: 'Gaslighting, isolation from support networks, or controlling behavior.', w: 9, s: 2 },
+      { id: 'ha3', name: 'Consistent disrespect', desc: 'Chronic disrespect toward you, your boundaries, or your identity.', w: 8, s: 3 },
+      { id: 'ha4', name: 'Betrayal or infidelity', desc: 'Unfaithfulness that has not been genuinely addressed or healed.', w: 8, s: 2 },
+    ]
+  },
+  {
+    id: 'wellbeing', label: 'Personal wellbeing', icon: '🧘', side: 'leave',
+    factors: [
+      { id: 'wb1', name: 'Chronic anxiety or dread', desc: 'Do you feel persistent dread, anxiety, or exhaustion tied to this relationship?', w: 8, s: 4 },
+      { id: 'wb2', name: 'Loss of self or identity', desc: 'Have you given up core parts of who you are to maintain this relationship?', w: 8, s: 4 },
+      { id: 'wb3', name: 'Happiness trend', desc: 'Has your general happiness and energy been declining over time?', w: 7, s: 4 },
+      { id: 'wb4', name: 'Isolation from support network', desc: 'Have you drifted away from friends and family because of this relationship?', w: 7, s: 3 },
+    ]
+  },
+  {
+    id: 'effort', label: 'Effort & reciprocity', icon: '⚖️', side: 'leave',
+    factors: [
+      { id: 'ef1', name: 'One-sided effort', desc: 'Are you consistently the one initiating, compromising, and making things work?', w: 7, s: 5 },
+      { id: 'ef2', name: 'Lack of appreciation', desc: 'Does your partner regularly take you for granted or fail to acknowledge your efforts?', w: 6, s: 5 },
+      { id: 'ef3', name: 'Unwillingness to change or grow', desc: 'Has your partner refused to address issues or work on the relationship?', w: 8, s: 4 },
+      { id: 'ef4', name: 'Intimacy decline', desc: 'Has physical and emotional intimacy significantly and persistently diminished?', w: 6, s: 5 },
+    ]
+  },
+];
+
+const state = {};
+CATS.forEach(cat => cat.factors.forEach(f => { state[f.id] = { w: f.w, s: f.s }; }));
+
+const collapsed = {};
+
+function buildCategories(side) {
+  const container = document.getElementById(side + '-categories');
+  const cats = CATS.filter(c => c.side === side);
+  cats.forEach(cat => {
+    const div = document.createElement('div');
+    div.className = 'category';
+    div.id = 'cat-' + cat.id;
+    div.innerHTML = buildCatHTML(cat, side);
+    container.appendChild(div);
+  });
+}
+
+function buildCatHTML(cat, side) {
+  const isOpen = !collapsed[cat.id];
+  const catScore = cat.factors.reduce((s, f) => s + state[f.id].w * state[f.id].s, 0);
+  const catMax = cat.factors.reduce((s, f) => s + f.w * 10, 0);
+  const pct = Math.round(catScore / catMax * 100);
+
+  let factorsHTML = cat.factors.map(f => {
+    const fs = state[f.id];
+    return `
+      <div class="factor">
+        <div class="factor-name">${f.name}</div>
+        <div class="factor-desc">${f.desc}</div>
+        <div class="sliders">
+          <div class="sl-group">
+            <label>Importance to you</label>
+            <div class="sl-row">
+              <input type="range" min="1" max="10" step="1" value="${fs.w}"
+                oninput="update('${f.id}','w',this.value);this.nextElementSibling.textContent=this.value">
+              <span class="sl-val">${fs.w}</span>
+            </div>
+          </div>
+          <div class="sl-group">
+            <label>${side === 'stay' ? 'Strength in relationship' : 'Severity in relationship'}</label>
+            <div class="sl-row">
+              <input type="range" min="1" max="10" step="1" value="${fs.s}"
+                oninput="update('${f.id}','s',this.value);this.nextElementSibling.textContent=this.value">
+              <span class="sl-val">${fs.s}</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="cat-header" onclick="toggleCat('${cat.id}')">
+      <div class="cat-icon ${side}">${cat.icon}</div>
+      <div class="cat-title">${cat.label}</div>
+      <div class="cat-meta">
+        <span class="cat-pct ${side}" id="catpct-${cat.id}">${pct}%</span>
+        <svg class="cat-chevron ${isOpen ? 'open' : ''}" id="chev-${cat.id}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polyline points="5 8 10 13 15 8"/>
+        </svg>
+      </div>
+    </div>
+    <div class="cat-body ${isOpen ? 'open' : ''}" id="catbody-${cat.id}">
+      ${factorsHTML}
+    </div>`;
+}
+
+function toggleCat(id) {
+  collapsed[id] = !collapsed[id];
+  const body = document.getElementById('catbody-' + id);
+  const chev = document.getElementById('chev-' + id);
+  body.classList.toggle('open', !collapsed[id]);
+  chev.classList.toggle('open', !collapsed[id]);
+}
+
+function update(fid, field, val) {
+  state[fid][field] = +val;
+  updateCatPct(fid);
+  recalc();
+}
+
+function updateCatPct(fid) {
+  const cat = CATS.find(c => c.factors.some(f => f.id === fid));
+  if (!cat) return;
+  const sc = cat.factors.reduce((s, f) => s + state[f.id].w * state[f.id].s, 0);
+  const mx = cat.factors.reduce((s, f) => s + f.w * 10, 0);
+  const el = document.getElementById('catpct-' + cat.id);
+  if (el) el.textContent = Math.round(sc / mx * 100) + '%';
+}
+
+function recalc() {
+  const stayCats = CATS.filter(c => c.side === 'stay');
+  const leaveCats = CATS.filter(c => c.side === 'leave');
+  const stayScore = stayCats.reduce((t, cat) => t + cat.factors.reduce((s, f) => s + state[f.id].w * state[f.id].s, 0), 0);
+  const leaveScore = leaveCats.reduce((t, cat) => t + cat.factors.reduce((s, f) => s + state[f.id].w * state[f.id].s, 0), 0);
+  const stayMax = stayCats.reduce((t, cat) => t + cat.factors.reduce((s, f) => s + f.w * 10, 0), 0);
+  const leaveMax = leaveCats.reduce((t, cat) => t + cat.factors.reduce((s, f) => s + f.w * 10, 0), 0);
+  const total = stayScore + leaveScore || 1;
+  const stayPct = Math.round(stayScore / stayMax * 100);
+  const leavePct = Math.round(leaveScore / leaveMax * 100);
+  const fillPct = Math.round(stayScore / total * 100);
+  const diff = stayScore - leaveScore;
+  const lead = Math.round(Math.abs(diff) / total * 100);
+
+  document.getElementById('score-stay').textContent = stayScore;
+  document.getElementById('score-leave').textContent = leaveScore;
+  document.getElementById('pct-stay').textContent = stayPct + '% of potential';
+  document.getElementById('pct-leave').textContent = leavePct + '% of potential';
+  document.getElementById('verdict-bar').style.width = fillPct + '%';
+  document.getElementById('header-stay').textContent = 'Stay: ' + stayScore;
+  document.getElementById('header-leave').textContent = 'Leave: ' + leaveScore;
+
+  let headline = 'Your results';
+  let sentence = '';
+  if (diff > 0 && lead > 20) {
+    headline = 'The numbers lean toward staying.';
+    sentence = `Your positive factors outweigh your concerns by a meaningful margin — ${fillPct}% of total weight sits on the stay side. That said, review any category where leave scores are high.`;
+  } else if (diff > 0) {
+    headline = 'A modest lean toward staying.';
+    sentence = `It's close — ${fillPct}% of weight lands on the stay side. The margin is narrow enough that individual deal-breakers or high-weight categories deserve careful attention.`;
+  } else if (diff < 0 && lead > 20) {
+    headline = 'The numbers lean toward leaving.';
+    sentence = `Your concerns outweigh the positives by a meaningful margin — ${100 - fillPct}% of total weight sits on the leave side. Pay close attention to which categories are driving this.`;
+  } else if (diff < 0) {
+    headline = 'A modest lean toward leaving.';
+    sentence = `It's close — ${100 - fillPct}% of weight lands on the leave side. The margin is narrow. Your gut feeling and any absolute deal-breakers should carry significant weight here.`;
+  } else {
+    headline = 'Perfectly balanced tension.';
+    sentence = 'The two sides are in direct equilibrium. The category breakdown below may reveal where the real tension lives. Trust your instincts — numbers alone can\'t answer this.';
+  }
+
+  document.getElementById('verdict-headline').textContent = headline;
+  document.getElementById('verdict-sentence').textContent = sentence;
+  document.getElementById('card-stay').className = 'score-card stay-card' + (diff > 0 ? ' winner' : '');
+  document.getElementById('card-leave').className = 'score-card leave-card' + (diff < 0 ? ' winner' : '');
+
+  const allCats = [...stayCats, ...leaveCats];
+  const maxCatScore = Math.max(...allCats.map(cat => cat.factors.reduce((s, f) => s + state[f.id].w * state[f.id].s, 0)));
+  const grid = document.getElementById('breakdown-grid');
+  grid.innerHTML = allCats.map(cat => {
+    const sc = cat.factors.reduce((s, f) => s + state[f.id].w * state[f.id].s, 0);
+    const mx = cat.factors.reduce((s, f) => s + f.w * 10, 0);
+    const pct = Math.round(sc / mx * 100);
+    const barW = maxCatScore > 0 ? Math.round(sc / maxCatScore * 100) : 0;
+    const side = cat.side;
+    return `
+      <div class="bk-card">
+        <div class="bk-top">
+          <div class="bk-label">${cat.icon} ${cat.label}</div>
+          <div class="bk-score ${side}-score">${sc}</div>
+        </div>
+        <div class="bk-bar-wrap">
+          <div class="bk-bar ${side}-bar" style="width:${barW}%"></div>
+        </div>
+        <div class="bk-pct">${pct}% of potential</div>
+      </div>`;
+  }).join('');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-tab')[['stay','leave','results'].indexOf(tab)].classList.add('active');
+  if (tab === 'results') recalc();
+}
+
+buildCategories('stay');
+buildCategories('leave');
+recalc();
+</script>
+</body>
+</html>
